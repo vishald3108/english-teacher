@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>English Speaking Practice</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/gh/balacodeio/Vapi-Web-UMD@latest/dist/latest/vapi-web-bundle.min.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #07080d;
+      --surf:    #0d0f1a;
+      --surf2:   #111422;
+      --border:  rgba(255,255,255,0.07);
+      --text:    #e8eaf0;
+      --muted:   #55596e;
+      --accent:  #7c6aff;
+      --teal:    #38d9a9;
+      --danger:  #ff4d6a;
+      --warn:    #f4b942;
+      --glow:    rgba(124,106,255,0.38);
+    }
+
+    html, body { height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0; pointer-events: none; z-index: 999;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    }
+
+    .blob { position: fixed; border-radius: 50%; pointer-events: none; filter: blur(70px); animation: blobMove 14s ease-in-out infinite; }
+    .b1 { width: 500px; height: 500px; background: rgba(124,106,255,0.12); top: -15%; right: -8%; }
+    .b2 { width: 350px; height: 350px; background: rgba(56,217,169,0.10); bottom: 0; left: -8%; animation-duration: 11s; animation-delay: -5s; animation-direction: reverse; }
+
+    @keyframes blobMove {
+      0%,100% { transform: translate(0,0) scale(1); border-radius: 60% 40% 30% 70%/60% 30% 70% 40%; }
+      33%      { transform: translate(20px,-30px) scale(1.05); border-radius: 40% 60% 70% 30%/40% 70% 30% 60%; }
+      66%      { transform: translate(-15px,20px) scale(0.97); border-radius: 70% 30% 50% 50%/30% 60% 40% 70%; }
+    }
+
+    @keyframes fadeUp    { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes gradShift { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+    @keyframes ripple    { 0%{transform:translate(-50%,-50%) scale(1);opacity:.5} 100%{transform:translate(-50%,-50%) scale(2.7);opacity:0} }
+    @keyframes orbit     { from{transform:rotate(0deg)   translateX(78px) rotate(0deg)   } to{transform:rotate(360deg) translateX(78px) rotate(-360deg)   } }
+    @keyframes orbit2    { from{transform:rotate(180deg) translateX(96px) rotate(-180deg)} to{transform:rotate(540deg) translateX(96px) rotate(-540deg)   } }
+    @keyframes spin      { to{transform:rotate(360deg)} }
+    @keyframes bar       { 0%,100%{transform:scaleY(.25)} 50%{transform:scaleY(1)} }
+    @keyframes dotPulse  { 0%,100%{opacity:1;box-shadow:0 0 0 0 currentColor} 50%{opacity:.7;box-shadow:0 0 0 5px transparent} }
+    @keyframes slideIn   { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      min-height: 100vh;
+      position: relative; z-index: 1;
+    }
+
+    .captions-panel {
+      background: var(--surf);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      height: 100vh; position: sticky; top: 0;
+      animation: fadeUp 0.5s ease-out both;
+    }
+    .cap-header {
+      padding: 1.4rem 1.4rem 1rem;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .cap-header h3 {
+      font-size: 12px; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--muted);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .cap-live-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--teal);
+      animation: dotPulse 1.2s ease-in-out infinite;
+      color: var(--teal);
+    }
+    .cap-live-dot.off { background: var(--muted); animation: none; color: var(--muted); }
+
+    .cap-body {
+      flex: 1; overflow-y: auto;
+      padding: 1rem 1.2rem;
+      display: flex; flex-direction: column; gap: 0.85rem;
+      scroll-behavior: smooth;
+    }
+    .cap-body::-webkit-scrollbar { width: 4px; }
+    .cap-body::-webkit-scrollbar-track { background: transparent; }
+    .cap-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .cap-empty {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 10px; text-align: center; color: var(--muted); padding: 2rem;
+    }
+    .cap-empty svg { opacity: 0.3; }
+    .cap-empty p { font-size: 13px; line-height: 1.5; }
+
+    .msg { animation: slideIn 0.25s ease-out both; display: flex; flex-direction: column; gap: 3px; }
+    .msg-who { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+    .msg-who.you { color: var(--accent); }
+    .msg-who.ai  { color: var(--teal); }
+    .msg-bubble {
+      padding: 0.6rem 0.85rem; border-radius: 12px;
+      font-size: 13.5px; line-height: 1.55;
+      max-width: 100%; word-break: break-word;
+    }
+    .msg-bubble.you {
+      background: rgba(124,106,255,0.12);
+      border: 1px solid rgba(124,106,255,0.18);
+      color: var(--text); align-self: flex-end;
+    }
+    .msg-bubble.ai {
+      background: rgba(56,217,169,0.08);
+      border: 1px solid rgba(56,217,169,0.15);
+      color: var(--text); align-self: flex-start;
+    }
+    .msg-bubble.partial { opacity: 0.65; font-style: italic; border-style: dashed; }
+
+    .main-panel {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 2.5rem 2rem 4rem; gap: 1.8rem; min-height: 100vh;
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(124,106,255,0.1); border: 1px solid rgba(124,106,255,0.22);
+      border-radius: 999px; padding: 5px 14px;
+      font-family: 'DM Mono', monospace; font-size: 11px;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent);
+      animation: fadeUp 0.5s ease-out both;
+    }
+    .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); }
+
+    .heading { text-align: center; animation: fadeUp 0.55s ease-out 0.05s both; }
+    .heading h1 {
+      font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800; line-height: 1.08;
+      background: linear-gradient(135deg, #e8eaf0 30%, var(--accent) 85%);
+      background-size: 200% 200%;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      animation: gradShift 6s ease infinite;
+    }
+
+    .orb-wrap { position: relative; width: 190px; height: 190px; animation: fadeUp 0.55s ease-out 0.1s both; }
+    .rring { position: absolute; border-radius: 50%; border: 1.5px solid var(--accent); top: 50%; left: 50%; transform: translate(-50%,-50%); pointer-events: none; }
+    .rr1 { width:190px; height:190px; animation: ripple 2.4s ease-out 0s   infinite; }
+    .rr2 { width:190px; height:190px; animation: ripple 2.4s ease-out 0.8s infinite; }
+    .rr3 { width:190px; height:190px; animation: ripple 2.4s ease-out 1.6s infinite; }
+    .odw { position: absolute; top:50%; left:50%; width:0; height:0; }
+    .od  { width:9px; height:9px; border-radius:50%; position:absolute; top:-4.5px; left:-4.5px; }
+    .od1 { background:var(--accent); box-shadow:0 0 8px var(--accent); animation:orbit  3s linear 0s   infinite; }
+    .od2 { background:var(--teal);   box-shadow:0 0 8px var(--teal);   animation:orbit2 3s linear 0.5s infinite; }
+    .orb {
+      position: absolute; inset: 18px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.5s, box-shadow 0.5s;
+    }
+    .orb.idle   { background: linear-gradient(135deg,#15172a,#1e2138); box-shadow: inset 0 1px 0 rgba(255,255,255,0.05); }
+    .orb.active {
+      background: linear-gradient(135deg,var(--accent) 0%,#3a2ccc 50%,var(--teal) 100%);
+      background-size: 200% 200%;
+      box-shadow: 0 0 60px var(--glow), 0 0 110px rgba(124,106,255,0.16), inset 0 1px 0 rgba(255,255,255,0.18);
+      animation: gradShift 3s ease infinite;
+    }
+
+    .bars { display:flex; align-items:center; gap:4px; height:26px; }
+    .bar  { width:3px; height:100%; background:white; border-radius:3px; transform-origin:center; transform:scaleY(.25); }
+    .bars.live .bar              { animation: bar 0.7s ease-in-out infinite; }
+    .bars.live .bar:nth-child(2) { animation-delay:.12s; }
+    .bars.live .bar:nth-child(3) { animation-delay:.24s; }
+    .bars.live .bar:nth-child(4) { animation-delay:.36s; }
+    .bars.live .bar:nth-child(5) { animation-delay:.48s; }
+
+    .spinner { width:30px; height:30px; border-radius:50%; border:2.5px solid rgba(255,255,255,.85); border-top-color:transparent; animation:spin .75s linear infinite; }
+
+    .card {
+      width: 100%; max-width: 380px;
+      background: var(--surf); border: 1px solid var(--border);
+      border-radius: 20px; padding: 1.3rem 1.6rem; text-align: center;
+      animation: fadeUp 0.55s ease-out 0.15s both;
+    }
+    .card-row { display:flex; align-items:center; justify-content:center; gap:9px; margin-bottom:5px; }
+    .sdot { width:9px; height:9px; border-radius:50%; background:var(--muted); transition:background .3s; }
+    .sdot.connecting { background:var(--warn);   color:var(--warn);   animation:dotPulse 1.1s ease-in-out infinite; }
+    .sdot.connected  { background:var(--accent); color:var(--accent); animation:dotPulse 1.4s ease-in-out infinite; }
+    .sdot.listening  { background:var(--teal);   color:var(--teal);   animation:dotPulse 1.1s ease-in-out infinite; }
+    .sdot.error      { background:var(--danger); }
+    .slabel { font-family:'DM Mono',monospace; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+    .timer  { font-family:'DM Mono',monospace; font-size:28px; font-weight:500; color:var(--text); letter-spacing:.04em; line-height:1; margin-bottom:4px; }
+    .card h2 { font-size:16px; font-weight:700; margin-bottom:3px; }
+    .card p  { font-size:13px; color:var(--muted); line-height:1.5; }
+
+    .err-box {
+      width:100%; max-width:380px;
+      background:rgba(255,77,106,.07); border:1px solid rgba(255,77,106,.22);
+      border-radius:14px; padding:.8rem 1rem;
+      font-family:'DM Mono',monospace; font-size:12px; color:var(--danger);
+    }
+
+    .btn-wrap { display:flex; flex-direction:column; align-items:center; gap:9px; animation:fadeUp .55s ease-out .2s both; }
+    .cbtn {
+      width:78px; height:78px; border-radius:50%; border:none; cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+      transition: transform .18s, box-shadow .18s;
+    }
+    .cbtn:hover  { transform:scale(1.09); }
+    .cbtn:active { transform:scale(.94); }
+    .cbtn.start  { background:linear-gradient(135deg,var(--accent),#3a2ccc); box-shadow:0 0 40px var(--glow),0 6px 24px rgba(0,0,0,.4); }
+    .cbtn.end    { background:linear-gradient(135deg,var(--danger),#cc2244); box-shadow:0 0 36px rgba(255,77,106,.35),0 6px 20px rgba(0,0,0,.4); }
+    .cbtn:disabled { opacity:.4; cursor:not-allowed; transform:none !important; }
+    .blabel { font-family:'DM Mono',monospace; font-size:11px; letter-spacing:.09em; color:var(--muted); }
+
+    /* Config missing warning */
+    .cfg-warn {
+      position:fixed; bottom:0; left:0; right:0;
+      background:rgba(244,185,66,.07); border-top:1px solid rgba(244,185,66,.22);
+      padding:9px 20px; text-align:center;
+      font-family:'DM Mono',monospace; font-size:11px; color:var(--warn); z-index:10;
+    }
+
+    @media (max-width: 700px) {
+      .layout { grid-template-columns: 1fr; grid-template-rows: auto auto; }
+      .captions-panel { height: 260px; position: static; border-right: none; border-bottom: 1px solid var(--border); }
+      .main-panel { min-height: unset; padding: 2rem 1rem 5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="blob b1"></div>
+<div class="blob b2"></div>
+
+<div class="layout">
+
+  <!-- LEFT: Captions -->
+  <div class="captions-panel">
+    <div class="cap-header">
+      <h3>
+        <span class="cap-live-dot off" id="capDot"></span>
+        Live Captions
+      </h3>
+    </div>
+    <div class="cap-body" id="capBody">
+      <div class="cap-empty" id="capEmpty">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        <p>Captions will appear here once the conversation starts.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Main UI -->
+  <div class="main-panel">
+    <div class="badge"><span class="badge-dot"></span>AI-Powered · Voice Practice</div>
+    <div class="heading"><h1>English Speaking<br>Practice</h1></div>
+
+    <!-- Orb -->
+    <div class="orb-wrap">
+      <div class="rring rr1" id="rr1" style="display:none"></div>
+      <div class="rring rr2" id="rr2" style="display:none"></div>
+      <div class="rring rr3" id="rr3" style="display:none"></div>
+      <div class="odw"><div class="od od1" id="od1" style="display:none"></div></div>
+      <div class="odw"><div class="od od2" id="od2" style="display:none"></div></div>
+      <div class="orb idle" id="orb">
+        <svg id="iMic" width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#55596e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+          <line x1="12" y1="19" x2="12" y2="23"/>
+          <line x1="8"  y1="23" x2="16" y2="23"/>
+        </svg>
+        <svg id="iMicA" width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+          <line x1="12" y1="19" x2="12" y2="23"/>
+          <line x1="8"  y1="23" x2="16" y2="23"/>
+        </svg>
+        <div class="bars" id="bars" style="display:none">
+          <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+          <div class="bar"></div><div class="bar"></div>
+        </div>
+        <div class="spinner" id="spinner" style="display:none"></div>
+      </div>
+    </div>
+
+    <!-- Status card -->
+    <div class="card" style="max-width:360px">
+      <div class="card-row">
+        <div class="sdot" id="sdot"></div>
+        <span class="slabel" id="slabel">Ready</span>
+      </div>
+      <div class="timer" id="timer" style="display:none">00:00</div>
+      <h2 id="mlabel">AI Conversation Partner</h2>
+      <p id="sublabel">Tap to start a natural English conversation</p>
+    </div>
+
+    <div class="err-box" id="errBox" style="display:none"></div>
+
+    <div class="btn-wrap">
+      <button class="cbtn start" id="callBtn">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.8a16 16 0 0 0 6.29 6.29l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+        </svg>
+      </button>
+      <span class="blabel" id="blabel">TAP TO START</span>
+    </div>
+  </div>
+</div>
+
+<div class="cfg-warn" id="cfgWarn" style="display:none">
+  ⚙ Missing environment variables — set <strong>VAPI_API_KEY</strong> and <strong>VAPI_ASSISTANT_ID</strong> in Vercel project settings.
+</div>
+
+<script>
+  // ── Config is fetched securely from /api/config (Vercel serverless function)
+  // ── Never hardcode credentials here
+  let VAPI_API_KEY  = '';
+  let ASSISTANT_ID  = '';
+
+  const $ = id => document.getElementById(id);
+  const orb      = $('orb');
+  const bars     = $('bars');
+  const spinner  = $('spinner');
+  const iMic     = $('iMic');
+  const iMicA    = $('iMicA');
+  const rr1=$('rr1'), rr2=$('rr2'), rr3=$('rr3');
+  const od1=$('od1'), od2=$('od2');
+  const sdot     = $('sdot');
+  const slabel   = $('slabel');
+  const timerEl  = $('timer');
+  const mlabel   = $('mlabel');
+  const sublabel = $('sublabel');
+  const errBox   = $('errBox');
+  const callBtn  = $('callBtn');
+  const blabel   = $('blabel');
+  const capBody  = $('capBody');
+  const capEmpty = $('capEmpty');
+  const capDot   = $('capDot');
+
+  let state      = 'idle';
+  let listening  = false;
+  let aiSpeaking = false;
+  let seconds    = 0;
+  let timerInt   = null;
+  let vapi       = null;
+  let partialMsgEl = null;
+  let partialAiEl  = null;
+
+  // ── Step 1: Fetch config from secure API route ──────────────────
+  async function loadConfig() {
+    try {
+      const res  = await fetch('/api/config');
+      const data = await res.json();
+      if (data.vapiApiKey && data.assistantId) {
+        VAPI_API_KEY = data.vapiApiKey;
+        ASSISTANT_ID = data.assistantId;
+      } else {
+        $('cfgWarn').style.display = 'block';
+      }
+    } catch (e) {
+      console.error('Config fetch failed', e);
+      $('cfgWarn').style.display = 'block';
+    }
+    initVapi();
+  }
+
+  // ── Step 2: Init Vapi after config is loaded ─────────────────────
+  function initVapi() {
+    if (typeof Vapi === 'undefined') { setTimeout(initVapi, 150); return; }
+    if (!VAPI_API_KEY) return;
+
+    vapi = new Vapi(VAPI_API_KEY);
+
+    vapi.on('call-start',   () => { go('connecting'); });
+    vapi.on('call-connect', () => { go('connected'); });
+    vapi.on('connected',    () => { go('connected'); });
+
+    vapi.on('call-end', () => {
+      clearInterval(timerInt);
+      go('ended');
+      capDot.className = 'cap-live-dot off';
+    });
+
+    vapi.on('error', (e) => {
+      clearInterval(timerInt);
+      go('error', e?.message || 'Call failed');
+      capDot.className = 'cap-live-dot off';
+    });
+
+    vapi.on('speech-start', () => {
+      listening  = true;
+      aiSpeaking = false;
+      partialAiEl = null;
+      renderOrb(); renderCard();
+    });
+
+    vapi.on('speech-end', () => {
+      listening = false;
+      if (partialMsgEl) {
+        partialMsgEl.querySelector('.msg-bubble').classList.remove('partial');
+        partialMsgEl = null;
+      }
+      renderOrb(); renderCard();
+    });
+
+    // All transcripts go through message event
+    vapi.on('message', (msg) => {
+      if (!msg) return;
+
+      // User transcript
+      if (msg.type === 'transcript' && msg.role === 'user') {
+        const text = msg.transcript || msg.text || '';
+        if (!text) return;
+        if (msg.transcriptType === 'partial') {
+          upsertPartial('you', text);
+        } else {
+          finaliseMessage('you', text);
+        }
+        return;
+      }
+
+      // AI transcript
+      if (msg.type === 'transcript' && msg.role === 'assistant') {
+        aiSpeaking = true;
+        renderOrb();
+        const text = msg.transcript || msg.text || '';
+        if (!text) return;
+        if (msg.transcriptType === 'partial') {
+          upsertPartialAi(text);
+        } else {
+          finaliseMessage('ai', text);
+        }
+        return;
+      }
+
+      // Older SDK fallback
+      if (msg.type === 'assistant-message' || msg.role === 'assistant') {
+        const text = msg.content || msg.text || msg.transcript || '';
+        if (text) finaliseMessage('ai', text);
+      }
+    });
+
+    // Backup direct transcript event
+    vapi.on('transcript', (t) => {
+      if (!t || !t.text) return;
+      if (t.role === 'user') {
+        if (t.type === 'partial' || t.transcriptType === 'partial') {
+          upsertPartial('you', t.text);
+        } else {
+          finaliseMessage('you', t.text);
+        }
+      }
+    });
+
+    vapi.on('model-output', (out) => {
+      const text = out?.output || out?.text || '';
+      if (text) finaliseMessage('ai', text);
+    });
+  }
+
+  // ── Fallback: connecting → connected after 4s ────────────────────
+  let connectFallbackTimer = null;
+  function scheduleConnectFallback() {
+    clearTimeout(connectFallbackTimer);
+    connectFallbackTimer = setTimeout(() => {
+      if (state === 'connecting') go('connected');
+    }, 4000);
+  }
+
+  // ── State machine ────────────────────────────────────────────────
+  function go(s, errMsg) {
+    state = s;
+    if (s !== 'connected') { listening = false; aiSpeaking = false; }
+
+    if (s === 'connecting') scheduleConnectFallback();
+    if (s === 'connected')  {
+      clearTimeout(connectFallbackTimer);
+      clearInterval(timerInt);
+      seconds  = 0;
+      timerInt = setInterval(() => { seconds++; renderTimer(); }, 1000);
+      capDot.className = 'cap-live-dot';
+    }
+
+    if (s === 'error' && errMsg) { errBox.textContent = '⚠ ' + errMsg; errBox.style.display = 'block'; }
+    else errBox.style.display = 'none';
+
+    renderOrb(); renderCard(); renderButton();
+  }
+
+  // ── Caption helpers ──────────────────────────────────────────────
+  function hideEmpty() { if (capEmpty) capEmpty.style.display = 'none'; }
+
+  function createMsgEl(who, text, partial) {
+    hideEmpty();
+    const wrap   = document.createElement('div');
+    wrap.className = 'msg';
+    const whoEl  = document.createElement('div');
+    whoEl.className = 'msg-who ' + who;
+    whoEl.textContent = who === 'you' ? 'You' : 'AI';
+    const bubble = document.createElement('div');
+    bubble.className = 'msg-bubble ' + who + (partial ? ' partial' : '');
+    bubble.textContent = text;
+    wrap.appendChild(whoEl);
+    wrap.appendChild(bubble);
+    capBody.appendChild(wrap);
+    capBody.scrollTop = capBody.scrollHeight;
+    return wrap;
+  }
+
+  function upsertPartial(who, text) {
+    if (!partialMsgEl) {
+      partialMsgEl = createMsgEl(who, text, true);
+    } else {
+      partialMsgEl.querySelector('.msg-bubble').textContent = text;
+      capBody.scrollTop = capBody.scrollHeight;
+    }
+  }
+
+  function upsertPartialAi(text) {
+    if (!partialAiEl) {
+      partialAiEl = createMsgEl('ai', text, true);
+    } else {
+      partialAiEl.querySelector('.msg-bubble').textContent = text;
+      capBody.scrollTop = capBody.scrollHeight;
+    }
+  }
+
+  function finaliseMessage(who, text) {
+    if (!text.trim()) return;
+    if (who === 'you' && partialMsgEl) { capBody.removeChild(partialMsgEl); partialMsgEl = null; }
+    if (who === 'ai'  && partialAiEl)  { capBody.removeChild(partialAiEl);  partialAiEl  = null; }
+    createMsgEl(who, text, false);
+  }
+
+  // ── Render helpers ───────────────────────────────────────────────
+  const hide  = el => { el.style.display = 'none'; };
+  const flex  = el => { el.style.display = 'flex'; };
+  const block = el => { el.style.display = 'block'; };
+
+  function renderTimer() {
+    timerEl.textContent =
+      String(Math.floor(seconds / 60)).padStart(2,'0') + ':' +
+      String(seconds % 60).padStart(2,'0');
+  }
+
+  function renderOrb() {
+    const active = state === 'connected' || state === 'connecting';
+    orb.className = 'orb ' + (active ? 'active' : 'idle');
+    const d = active ? '' : 'none';
+    rr1.style.display = rr2.style.display = rr3.style.display = d;
+    od1.style.display = od2.style.display = d;
+    hide(iMic); hide(iMicA); hide(bars); hide(spinner);
+    if      (state === 'connecting')             { flex(spinner); }
+    else if (state === 'connected' && listening) { flex(bars); bars.className = 'bars live'; }
+    else if (state === 'connected')              { flex(iMicA); }
+    else                                         { flex(iMic); }
+  }
+
+  function renderCard() {
+    sdot.className = 'sdot';
+    if      (state === 'connecting')             { sdot.classList.add('connecting'); slabel.textContent = 'Connecting'; }
+    else if (state === 'connected' && listening) { sdot.classList.add('listening');  slabel.textContent = "You're Speaking"; }
+    else if (state === 'connected')              { sdot.classList.add('connected');  slabel.textContent = 'AI Speaking'; }
+    else if (state === 'error')                  { sdot.classList.add('error');      slabel.textContent = 'Error'; }
+    else                                         {                                   slabel.textContent = 'Ready'; }
+
+    const active = state === 'connected' || state === 'connecting';
+    if (active) { block(timerEl); renderTimer(); } else hide(timerEl);
+
+    const L = {
+      idle:       ['AI Conversation Partner',  'Tap to start a natural English conversation'],
+      connecting: ['Connecting…',              'Getting your AI partner ready…'],
+      connected:  [listening ? 'Listening…' : 'In Conversation',
+                   listening ? "Speak naturally — I'm all ears" : 'Your AI partner is speaking'],
+      ended:      ['Call Ended',               'Great session! Tap to start another.'],
+      error:      ['Connection Error',         'Something went wrong. Try again.'],
+    };
+    const [ml, sl] = L[state] || L.idle;
+    mlabel.textContent   = ml;
+    sublabel.textContent = sl;
+  }
+
+  function renderButton() {
+    const active = state === 'connected' || state === 'connecting';
+    callBtn.className  = 'cbtn ' + (active ? 'end' : 'start');
+    callBtn.disabled   = false;
+    blabel.textContent = active ? 'TAP TO END' : 'TAP TO START';
+    callBtn.innerHTML  = active
+      ? `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`
+      : `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.8a16 16 0 0 0 6.29 6.29l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+  }
+
+  // ── Button ───────────────────────────────────────────────────────
+  callBtn.addEventListener('click', async () => {
+    if (!vapi) { alert('Vapi SDK not loaded yet — please wait a moment and try again.'); return; }
+    const active = state === 'connected' || state === 'connecting';
+
+    if (active) {
+      callBtn.disabled = true;
+      try { await vapi.stop(); }
+      catch (e) { console.error('stop error', e); go('ended'); }
+      finally { callBtn.disabled = false; }
+    } else {
+      partialMsgEl = null; partialAiEl = null;
+      capBody.innerHTML = '';
+      capBody.appendChild(capEmpty);
+      capEmpty.style.display = 'flex';
+      go('connecting');
+      try { await vapi.start(ASSISTANT_ID); }
+      catch (e) { go('error', e?.message || 'Failed to start call'); }
+    }
+  });
+
+  // ── Boot ─────────────────────────────────────────────────────────
+  loadConfig();
+</script>
+</body>
+</html>

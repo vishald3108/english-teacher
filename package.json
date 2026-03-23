@@ -1,0 +1,8 @@
+{
+  "name": "english-speaking-practice",
+  "version": "1.0.0",
+  "description": "AI-powered English speaking practice app using Vapi",
+  "engines": {
+    "node": ">=18"
+  }
+}
